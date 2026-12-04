@@ -1,0 +1,34 @@
+name: Uptime check
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * *' # 06:00 UTC every day
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    env:
+      BASE: https://svg-site.nathon-wang713.workers.dev
+    steps:
+      - name: Probe production URLs
+        run: |
+          set -euo pipefail
+          for path in / /robots.txt /sitemap.xml /favicon.svg /test-svg/01-path-motion.svg; do
+            code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 30 "$BASE$path")
+            echo "$path -> $code"
+            test "$code" = "200"
+          done
+
+          # SEO copy must be present in the served HTML
+          curl -sS --max-time 30 "$BASE/" | grep -q 'Check SVG animation online'
+
+          # Custom security header from _headers must be applied
+          curl -sS -D - -o /dev/null --max-time 30 "$BASE/" | grep -qi 'x-content-type-options: nosniff'
+
+          # Unknown path must serve the branded 404 page with a real 404 status
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$BASE/no-such-page")
+          echo "/no-such-page -> $code"
+          test "$code" = "404"
+
+          echo 'All uptime probes passed'

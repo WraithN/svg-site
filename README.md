@@ -5,7 +5,7 @@ or paste its markup to see every SMIL, CSS and JavaScript animation inside it �
 timing, repeats, easing — plus diagnostics for the errors that make an animated
 SVG silently fail. Nothing is uploaded to a server.
 
-Live site: <https://svg-site.pages.dev/>
+Live site: <https://svg-site.nathon-wang713.workers.dev/>
 
 ## Features
 
@@ -41,12 +41,17 @@ npx serve .
 
 ## Deploy
 
-Hosted on Cloudflare Pages as a static site:
+Hosted on Cloudflare Pages (the current Workers-based static-assets model),
+configured by `wrangler.jsonc`:
 
 ```bash
-npx wrangler pages project create svg-site --production-branch=main
-npx wrangler pages deploy . --project-name=svg-site --branch=main
+npx wrangler deploy
 ```
 
-Any static host (GitHub Pages, Netlify, Vercel, S3) works the same way —
-just publish the repository root as the output directory.
+The site is served at <https://svg-site.nathon-wang713.workers.dev/>. A custom
+domain can be attached in the Cloudflare dashboard. Any static host (GitHub
+Pages, Netlify, Vercel, S3) works the same way — publish the repository root
+as the output directory.
+
+`.github/workflows/uptime.yml` runs a daily external HTTP probe and can be
+triggered manually via `workflow_dispatch`.

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://svg-site.pages.dev/sitemap.xml
+Sitemap: https://svg-site.nathon-wang713.workers.dev/sitemap.xml

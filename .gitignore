@@ -13,3 +13,8 @@ Thumbs.db
 *.log
 .vscode/
 .idea/
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
