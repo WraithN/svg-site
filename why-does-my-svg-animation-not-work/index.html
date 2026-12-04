@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Does My SVG Animation Not Work? 7 Silent Failures and Fixes</title>
+<meta name="description" content="SVG animations fail without a single console error. Walk through the seven real reasons an animated SVG stays still — missing dur, orphaned keyframes, wrong embedding, CSP and more — and how to fix each one.">
+<meta name="keywords" content="why does my svg animation not work, svg animation not working, animated svg stuck, smil animation not playing, svg keyframes not working">
+<link rel="canonical" href="https://checksvganimation.com/why-does-my-svg-animation-not-work/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://checksvganimation.com/why-does-my-svg-animation-not-work/">
+<meta property="og:title" content="Why Does My SVG Animation Not Work? 7 Silent Failures and Fixes">
+<meta property="og:description" content="The seven real reasons an animated SVG stays still, and the exact fix for each one.">
+<meta property="og:image" content="https://checksvganimation.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Article",
+      "headline":"Why Does My SVG Animation Not Work? 7 Silent Failures and Fixes",
+      "description":"The seven real reasons an animated SVG stays still, and the exact fix for each one.",
+      "image":"https://checksvganimation.com/og-image.png",
+      "datePublished":"2026-12-04",
+      "dateModified":"2026-12-04",
+      "mainEntityOfPage":"https://checksvganimation.com/why-does-my-svg-animation-not-work/",
+      "author":{"@type":"Organization","name":"SVG Animation Checker"},
+      "publisher":{"@type":"Organization","name":"SVG Animation Checker","logo":{"@type":"ImageObject","url":"https://checksvganimation.com/favicon.svg"}}
+    },
+    {
+      "@type":"BreadcrumbList",
+      "itemListElement":[
+        {"@type":"ListItem","position":1,"name":"SVG Animation Checker","item":"https://checksvganimation.com/"},
+        {"@type":"ListItem","position":2,"name":"Why does my SVG animation not work?","item":"https://checksvganimation.com/why-does-my-svg-animation-not-work/"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="mark">S</span><span>SVG Animation Checker</span></a>
+    <nav class="nav-links">
+      <a href="/#tool">Checker</a>
+      <a href="/#samples">Samples</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/animated-check-mark/">Check marks</a>
+    </nav>
+    <a class="nav-cta" href="/#tool">Check an SVG</a>
+  </div>
+</header>
+
+<main class="article">
+  <div class="crumb" style="padding-top:34px"><a href="/">Home</a> &rsaquo; Guides &rsaquo; Why does my SVG animation not work?</div>
+  <h1>Why does my SVG animation not work?</h1>
+  <p class="meta">Updated 4 December 2026 · 9 minute read · Based on the diagnostics rules built into the <a href="/#tool">SVG Animation Checker</a></p>
+
+  <p class="lead">An SVG animation is the quietest failure in front-end development. Nothing throws, nothing appears in the console, no build step complains — the graphic simply sits still. That silence happens because SMIL and CSS animations are declarative: the browser ignores instructions it cannot satisfy and keeps rendering the static first frame. Below are the seven causes behind virtually every "my SVG animation is not working" report, in the order they are quickest to check.</p>
+
+  <nav class="toc">
+    <strong>In this guide</strong>
+    <ol>
+      <li><a href="#dur">The animation has no duration</a></li>
+      <li><a href="#target">The animation is outside its target</a></li>
+      <li><a href="#keyframes">The keyframes name does not match</a></li>
+      <li><a href="#selector">The CSS selector matches nothing</a></li>
+      <li><a href="#keytimes">keyTimes and values disagree</a></li>
+      <li><a href="#embed">The embedding method blocks the animation</a></li>
+      <li><a href="#scripts">Scripts, handlers and sanitizers</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="dur">1. The animation has no duration</h2>
+  <p>This is the number-one answer to "why does my SVG animation not work?" In SMIL, the <code>dur</code> attribute defaults to <code>indefinite</code>, which does not mean "a long time" — it means the animation never advances on its own. An <code>&lt;animate&gt;</code> or <code>&lt;animateTransform&gt;</code> without <code>dur</code> waits forever for an external <code>beginElement()</code> call that usually never comes, so the graphic renders its base state and stops.</p>
+  <p>The fix is a single explicit duration such as <code>dur="2s"</code>. The same trap exists in CSS, where omitting the time value from the <code>animation</code> shorthand leaves <code>animation-duration</code> at its default of <code>0s</code>: the keyframes run and finish instantly, which is visually identical to not running at all. A time unit is mandatory — <code>animation: spin 1.6s linear infinite</code> works, <code>animation: spin linear infinite</code> does not.</p>
+
+  <h2 id="target">2. The animation is outside its target</h2>
+  <p>A SMIL element must either be a child of the element it animates, or point at one with <code>href="#id"</code> (or the legacy <code>xlink:href</code>). When an <code>&lt;animate&gt;</code> is moved during refactoring and ends up as a direct child of <code>&lt;svg&gt;</code> or of a sibling group, it has no target and becomes a silent no-op. Equally common is an <code>href="#logo"</code> pointing at an <code>id</code> that was renamed or deleted — the reference resolves to nothing and the browser drops the animation.</p>
+  <p>Fix it by moving the element back inside its target, or by restoring the referenced <code>id</code>. If you intentionally want an event-driven animation, keep the target relationship intact and use a trigger such as <code>begin="go.click"</code> instead of leaving the element orphaned.</p>
+
+  <h2 id="keyframes">3. The keyframes name does not match</h2>
+  <p>CSS animations fail by string equality. If your rule says <code>animation: pulse 2s infinite</code> but the file defines <code>@keyframes pulses</code> — a plural, a typo, a case mismatch — the property has no timeline to play and the element renders un-animated. The stylesheet is still perfectly valid, so there is no warning. This bug appears constantly after find-and-replace edits and when keyframes are copied between files without their definitions.</p>
+  <p>Search the file for the exact identifier used in <code>animation-name</code> (or the shorthand) and make sure a matching <code>@keyframes</code> block exists, character for character. Vendor-prefixed duplicates such as <code>@-webkit-keyframes</code> count as separate blocks; modern engines accept the unprefixed form, but some older WebKit builds need both names aligned.</p>
+
+  <h2 id="selector">4. The CSS selector matches nothing</h2>
+  <p>Even a perfectly written keyframes block does nothing if its selector finds no elements. In SVG this usually means a class that exists in the HTML version of an icon but not in the exported SVG, or an <code>id</code> that changed during optimization. The rule is dead code: valid syntax, zero targets, zero motion. A variant of this is the scoping problem where a selector works on a demo page but the same markup embedded elsewhere inherits a different cascade and the rule loses specificity.</p>
+  <p>Run the selector against the actual SVG document — not the page around it — and confirm it returns the elements you expect. The checker performs that query directly against the parsed XML and flags any animated rule with zero matches as a warning.</p>
+
+  <h2 id="keytimes">5. keyTimes and values disagree</h2>
+  <p>Fine-grained SMIL timing uses parallel lists: <code>values="20;40;20"</code> describes three keyframe values, and <code>keyTimes="0;0.5;1"</code> describes when each one is reached. The two lists must contain the same number of entries. If they do not — a classic copy-paste artifact — the browser discards the timing function entirely, which can freeze the element or snap it to the final value. The same rule applies to <code>keySplines</code>, which must have one spline per interval between keyTimes.</p>
+  <p>Count semicolons: <em>n</em> values need <em>n</em> keyTimes, and <em>n − 1</em> splines. Note that <code>calcMode="paced"</code> is the exception — it computes its own pacing and ignores keyTimes — so a mismatch under paced timing is not an error, but it is under every other mode.</p>
+
+  <h2 id="embed">6. The embedding method blocks the animation</h2>
+  <p>Here is the most confusing variant: the SVG animates when opened directly or viewed in the checker, but stays still on the production page. The file is fine — its container is the problem. An <code>&lt;img src="tick.svg"&gt;</code> renders SVG in a restricted, secure context: SMIL and CSS animations keep playing, but any <code>&lt;script&gt;</code>, inline <code>onclick</code> handler or external resource is blocked. Inline SVG in the markup runs everything. A strict Content-Security-Policy can additionally strip inline <code>&lt;style&gt;</code> blocks, which silently removes CSS keyframes even from an inlined file.</p>
+  <p>Identify which engine your animation uses, then choose an embedding method that allows it. This is a deep enough topic that it has its own guide: <a href="/svg-animation-not-working-in-img-tag/">SVG animation not working in an img tag</a> explains the full embedding matrix and how to restructure a scripted file into declarative animation.</p>
+
+  <h2 id="scripts">7. Scripts, handlers and sanitizers</h2>
+  <p>Animation driven by <code>requestAnimationFrame</code>, <code>setInterval</code> or a library such as GSAP is real animation, but it depends on executing JavaScript. Beyond the <code>&lt;img&gt;</code> restriction above, many CMS pipelines, email clients and security sanitizers remove <code>&lt;script&gt;</code> tags and <code>on*</code> attributes from uploaded SVGs — again without telling you. External <code>href</code> references to remote files fail the same way in offline or locked-down embeds, and can leak visitor IP addresses when they do load.</p>
+  <p>If the graphic must survive arbitrary pipelines, rebuild the motion declaratively in SMIL or CSS. The trade-offs between those two engines are mapped out in <a href="/smil-vs-css-animation/">SMIL vs CSS animation for SVG</a>.</p>
+
+  <div class="callout">
+    <strong>A seven-step triage checklist.</strong>
+    <ol style="margin:8px 0 0">
+      <li>Does every SMIL element have an explicit <code>dur</code>, and every CSS rule a time value?</li>
+      <li>Is each animation a child of its target, or does its <code>href="#id"</code> resolve?</li>
+      <li>Does the <code>animation-name</code> string match an <code>@keyframes</code> block exactly?</li>
+      <li>Does each animated selector match at least one element in the SVG itself?</li>
+      <li>Do <code>values</code>, <code>keyTimes</code> and <code>keySplines</code> have consistent counts?</li>
+      <li>Is the embedding method (<code>img</code>, inline, <code>object</code>, background) allowed to run this engine?</li>
+      <li>Will a sanitizer or CSP remove the scripts, handlers or inline styles the motion needs?</li>
+    </ol>
+  </div>
+
+  <h2>Diagnose it in seconds instead of guessing</h2>
+  <p>Every rule above is encoded in the <a href="/#tool">SVG Animation Checker</a>: drop the file or paste its markup and the parser reads the raw XML, lists each animation with its target and timing, and reports the exact failure — missing duration, orphaned target, unmatched keyframes, dead selectors and keyTimes mismatches all get their own diagnostic with a plain-English explanation. The live preview plays in an isolated iframe with replay, pause and quarter-speed controls, so a one-frame glitch becomes visible too. Nothing is uploaded; all analysis runs in your browser.</p>
+  <p>If you are building success-state artwork rather than debugging, the <a href="/animated-check-mark/">animated check mark gallery</a> ships six hand-built ticks (SMIL, CSS and a GIF fallback) that pass every rule in this guide — open any of them in the checker with one click to see a clean report.</p>
+
+  <nav class="prevnext">
+    <a href="/smil-vs-css-animation/">Next guide: SMIL vs CSS animation for SVG<span>Which declarative engine should your SVG use?</span></a>
+    <a href="/svg-animation-not-working-in-img-tag/">SVG animation not working in an img tag<span>The embedding matrix and how to restructure your file.</span></a>
+  </nav>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>SVG Animation Checker — client-side tool, no upload, no tracking.</span>
+    <span class="r"><a href="/">Home</a> · <a href="/animated-check-mark/">Check mark gallery</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Animated check mark 1 · SMIL stroke draw-on: the tick draws itself, holds, then resets on a 2s loop. -->
+  <path d="M48 104 L86 142 L154 58"
+        fill="none" stroke="#0e8a5f" stroke-width="14"
+        stroke-linecap="round" stroke-linejoin="round"
+        stroke-dasharray="165" stroke-dashoffset="165">
+    <animate attributeName="stroke-dashoffset"
+             values="165;0;0;165" keyTimes="0;0.45;0.85;1"
+             dur="2s" repeatCount="indefinite"
+             calcMode="spline" keySplines="0.4 0 0.2 1;0 0 1 1;0 0 1 1"/>
+  </path>
+</svg>

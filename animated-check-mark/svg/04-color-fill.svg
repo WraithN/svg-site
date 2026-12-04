@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Animated check mark 4 · CSS color pulse: the badge breathes between two greens while the white tick stays solid. -->
+  <style>
+    .disc{animation:breathe 2s ease-in-out infinite}
+    .glow{transform-box:fill-box;transform-origin:center;animation:glow 2s ease-in-out infinite}
+    @keyframes breathe{0%,100%{fill:#0e8a5f}50%{fill:#12a872}}
+    @keyframes glow{0%,100%{transform:scale(1);opacity:.25}50%{transform:scale(1.12);opacity:.05}}
+  </style>
+  <circle class="glow" cx="100" cy="100" r="70" fill="#0e8a5f"/>
+  <circle class="disc" cx="100" cy="100" r="64" fill="#0e8a5f"/>
+  <path d="M66 102 L92 128 L138 76" fill="none" stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

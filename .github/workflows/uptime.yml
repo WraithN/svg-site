@@ -16,7 +16,7 @@ jobs:
       - name: Probe production URLs
         run: |
           set -euo pipefail
-          for path in / /robots.txt /sitemap.xml /favicon.svg /test-svg/01-path-motion.svg; do
+          for path in / /robots.txt /sitemap.xml /favicon.svg /og-image.png /test-svg/01-path-motion.svg /animated-check-mark/ /animated-check-mark/svg/01-stroke-draw.svg /animated-check-mark/gif/stroke-draw.gif /why-does-my-svg-animation-not-work/ /smil-vs-css-animation/ /svg-animation-not-working-in-img-tag/; do
             code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 30 "$APEX$path")
             echo "apex $path -> $code"
             test "$code" = "200"

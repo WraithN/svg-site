@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SMIL vs CSS Animation for SVG: Which One Should You Use?</title>
+<meta name="description" content="SMIL vs CSS animation for SVG compared honestly: browser support, timing model, path motion, event triggers, transform origins, embedding behaviour and debugging — with a clear decision framework.">
+<meta name="keywords" content="smil vs css animation, svg animation smil css, animate vs keyframes svg, svg animation comparison, smil browser support">
+<link rel="canonical" href="https://checksvganimation.com/smil-vs-css-animation/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://checksvganimation.com/smil-vs-css-animation/">
+<meta property="og:title" content="SMIL vs CSS Animation for SVG: Which One Should You Use?">
+<meta property="og:description" content="Browser support, timing, path motion, triggers and embedding — the two declarative SVG animation engines compared.">
+<meta property="og:image" content="https://checksvganimation.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Article",
+      "headline":"SMIL vs CSS Animation for SVG: Which One Should You Use?",
+      "description":"Browser support, timing, path motion, triggers and embedding — the two declarative SVG animation engines compared.",
+      "image":"https://checksvganimation.com/og-image.png",
+      "datePublished":"2026-12-04",
+      "dateModified":"2026-12-04",
+      "mainEntityOfPage":"https://checksvganimation.com/smil-vs-css-animation/",
+      "author":{"@type":"Organization","name":"SVG Animation Checker"},
+      "publisher":{"@type":"Organization","name":"SVG Animation Checker","logo":{"@type":"ImageObject","url":"https://checksvganimation.com/favicon.svg"}}
+    },
+    {
+      "@type":"BreadcrumbList",
+      "itemListElement":[
+        {"@type":"ListItem","position":1,"name":"SVG Animation Checker","item":"https://checksvganimation.com/"},
+        {"@type":"ListItem","position":2,"name":"SMIL vs CSS animation for SVG","item":"https://checksvganimation.com/smil-vs-css-animation/"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="mark">S</span><span>SVG Animation Checker</span></a>
+    <nav class="nav-links">
+      <a href="/#tool">Checker</a>
+      <a href="/#samples">Samples</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/animated-check-mark/">Check marks</a>
+    </nav>
+    <a class="nav-cta" href="/#tool">Check an SVG</a>
+  </div>
+</header>
+
+<main class="article">
+  <div class="crumb" style="padding-top:34px"><a href="/">Home</a> &rsaquo; Guides &rsaquo; SMIL vs CSS animation for SVG</div>
+  <h1>SMIL vs CSS animation for SVG</h1>
+  <p class="meta">Updated 4 December 2026 · 9 minute read · Both engines are detected and timed side by side in the <a href="/#tool">SVG Animation Checker</a></p>
+
+  <p class="lead">An SVG has two built-in, declarative ways to move. SMIL is an XML vocabulary baked into the SVG spec; CSS animation borrows the page's stylesheet engine and applies it to SVG elements. People treat them as rivals, but most production files mix both — the honest question is which engine fits each job. This guide compares them on the things that actually break in production: support, timing, path motion, triggers, coordinate systems and how each one survives being embedded.</p>
+
+  <nav class="toc">
+    <strong>In this guide</strong>
+    <ol>
+      <li><a href="#what">What each engine looks like</a></li>
+      <li><a href="#support">Browser support in 2026</a></li>
+      <li><a href="#timing">The timing models compared</a></li>
+      <li><a href="#path">Motion along a path</a></li>
+      <li><a href="#triggers">Triggers and interactivity</a></li>
+      <li><a href="#origin">Transform origins and the fill-box trap</a></li>
+      <li><a href="#embed">Embedding, CSP and sanitizers</a></li>
+      <li><a href="#debug">Debugging and the decision framework</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="what">1. What each engine looks like</h2>
+  <p>SMIL (Synchronized Multimedia Integration Language) puts animation <em>inside</em> the graphic as elements: <code>&lt;animate&gt;</code> for attributes and properties, <code>&lt;animateTransform&gt;</code> for translate/scale/rotate/skew, <code>&lt;animateMotion&gt;</code> for movement along a path, <code>&lt;animateColor&gt;</code> and the one-shot <code>&lt;set&gt;</code>. Each is a child of the element it animates, carrying attributes such as <code>attributeName</code>, <code>begin</code>, <code>dur</code>, <code>values</code>, <code>keyTimes</code> and <code>repeatCount</code>. The file stays a single, portable unit — copy the SVG somewhere and the timing travels with it.</p>
+  <p>CSS animation lives in a <code>&lt;style&gt;</code> block (or an inline <code>style=""</code> attribute) and targets SVG elements with ordinary selectors: classes, ids, element names. A <code>@keyframes</code> block defines the property states, and an <code>animation</code> shorthand on the rule sets duration, easing, delay and iteration. If you already write CSS for a web page, there is almost nothing new to learn — the novelty is only which SVG properties are animatable.</p>
+
+  <h2 id="support">2. Browser support in 2026</h2>
+  <p>The persistent myth is that SMIL is dead. The SMIL specification was indeed marked deprecated years ago, and Chrome once announced a removal that never happened. Today every current engine — Blink (Chrome, Edge), WebKit (Safari) and Gecko (Firefox) — still ships its native SMIL implementation, and there is no credible removal path because nothing else replaces <code>animateMotion</code> without JavaScript. The checker's own FAQ states this plainly, and the test suite on the homepage includes SMIL fixtures that play identically in all three engines.</p>
+  <p>CSS animation on SVG elements is equally universal, with one historical caveat: very old WebKit builds required <code>-webkit-</code> prefixes on keyframes. Any browser still in support in 2026 handles unprefixed CSS animation. In practice both engines have the same desktop support floor; the difference is ecosystem momentum, not compatibility.</p>
+
+  <h2 id="timing">3. The timing models compared</h2>
+  <p>SMIL timing is attribute-based and explicit. <code>dur="2.4s"</code> sets duration, <code>begin="1.5s"</code> sets delay, <code>repeatCount="indefinite"</code> means loop forever, and <code>fill="freeze"</code> holds the final state. Multi-stop motion uses parallel lists: <code>values="20;40;20"</code> with <code>keyTimes="0;0.5;1"</code> and optional <code>keySplines</code> for per-segment cubic easing, while <code>calcMode</code> selects linear, discrete, spline or paced interpolation. Events and even other animations' begin/end times can drive <code>begin</code>, which gives SMIL a small synchronization language of its own.</p>
+  <p>CSS timing is shorthand-based: <code>animation: dash 1.6s ease-in-out 0.2s infinite</code> packs name, duration, easing, delay and iteration into one declaration. Keyframe stops use percentages (<code>0%</code>, <code>50%</code>, <code>100%</code>) rather than normalized keyTimes, and one timing function applies per segment or per animation unless overridden inside individual keyframes. The model is simpler for designers to read, but synchronizing one animation to another's end requires either matching durations by hand or orchestrating everything in JavaScript — SMIL's <code>begin="otherAnim.end"</code> has no pure-CSS equivalent.</p>
+
+  <h2 id="path">4. Motion along a path</h2>
+  <p>This is SMIL's unique stronghold. <code>&lt;animateMotion&gt;</code> with a child <code>&lt;mpath&gt;</code> referencing a <code>&lt;path&gt;</code> sends any element along that exact curve, including automatic rotation when you ask for it. The homepage sample <code>01-path-motion.svg</code> moves two balls along a Bézier track with two elements and no code. CSS gained <code>offset-path</code> (formerly <code>motion-path</code>) to close this gap, and modern engines support it — but support is younger, the syntax is still settling, and it cannot travel an existing SVG path's geometry as tersely as <code>mpath</code>. If your graphic is exported from a design tool or must run in an <code>&lt;img&gt;</code> without page CSS, SMIL path motion remains the reliable, self-contained choice.</p>
+
+  <h2 id="triggers">5. Triggers and interactivity</h2>
+  <p>SMIL understands DOM events natively: <code>begin="go.click"</code> starts the animation when the element with <code>id="go"</code> is clicked, and <code>begin="go.mouseover"</code> handles hover. The <code>06-click-trigger.svg</code> fixture on the homepage uses exactly this pattern and reports an informational "waiting for a trigger" diagnostic, because nothing plays on load. CSS instead leans on pseudo-classes — <code>:hover</code>, <code>:active</code>, <code>:focus</code> — and on class toggles controlled by page JavaScript. CSS wins when the animation is really application state (open/close, selected/unselected) that already lives in the DOM; SMIL wins for self-contained interaction inside a graphic that may be shipped as a standalone file.</p>
+
+  <h2 id="origin">6. Transform origins and the fill-box trap</h2>
+  <p>The single most common CSS-on-SVG bug is rotation around the wrong point. HTML boxes measure transforms from their border box; SVG elements historically measure <code>transform-origin</code> against the SVG viewport's coordinate system, so a spinner written like a CSS loader rotates around the corner of the whole canvas instead of its own center. The fix is <code>transform-box: fill-box;</code> plus <code>transform-origin: center;</code> on the animated SVG element — you can see this pair in the CSS loader sample and in the pop-in check mark of the <a href="/animated-check-mark/">animated check mark gallery</a>. SMIL's <code>animateTransform</code> takes its center as explicit rotate arguments (<code>rotate(angle cx cy)</code>), which is more verbose but never inherits a surprising origin from the surrounding layout.</p>
+
+  <h2 id="embed">7. Embedding, CSP and sanitizers</h2>
+  <p>Both declarative engines survive the restrictive <code>&lt;img&gt;</code> context, which blocks scripts but continues to run SMIL and CSS animations — that is why every downloadable tick in the check mark gallery uses only those two engines. The divergence appears under hardening: a Content-Security-Policy with <code>style-src 'self'</code> and no <code>'unsafe-inline'</code> strips an inline <code>&lt;style&gt;</code> block, silently deleting CSS keyframes, whereas SMIL attributes are markup rather than style and are unaffected by style directives. Conversely, some SVG sanitizers in CMS and email pipelines have historically stripped unfamiliar SMIL tags more aggressively than well-known CSS. Know the pipeline the file will travel; when a graphic freezes after deployment, the embedding guide on <a href="/svg-animation-not-working-in-img-tag/">SVG animation not working in an img tag</a> walks through the full matrix.</p>
+
+  <h2 id="debug">8. Debugging and the decision framework</h2>
+  <p>CSS animations are inspectable in DevTools: the Animations panel scrubs timelines and shows computed keyframes, and a typo in <code>animation-name</code> is at least visible as a missing timeline. SMIL historically had thinner tooling, which is why a dedicated parser that reads the XML and lists each <code>&lt;animate&gt;</code> with its begin, duration and repeat count is the fastest way to audit it. The <a href="/#tool">SVG Animation Checker</a> normalizes both engines into one table and one timeline, and applies the same validation rules — missing duration, unmatched keyframes, dead selectors, keyTimes/values count mismatches — regardless of which language the file uses.</p>
+  <p>The decision framework is short. Choose <strong>SMIL</strong> when the SVG must be self-contained, when motion follows a path, when animations must chain on each other's timing, or when a strict CSP might remove inline styles. Choose <strong>CSS</strong> when the motion is driven by page state and pseudo-classes, when designers already maintain a design system in CSS, or when you want DevTools' native animation tooling. Avoid JavaScript-driven SVG animation when the file will be embedded in <code>&lt;img&gt;</code> or passed through a sanitizer — and when a file that used to move stops moving, the triage guide on <a href="/why-does-my-svg-animation-not-work/">why your SVG animation is not working</a> covers every silent failure in the order they are fastest to check.</p>
+
+  <div class="callout">Whichever engine you pick, the validation is the same: open the file in the <a href="/#tool">checker</a>, confirm every listed animation has a finite duration and a resolved target, and watch the preview at 0.25&times; before you ship.</div>
+
+  <nav class="prevnext">
+    <a href="/why-does-my-svg-animation-not-work/">Why does my SVG animation not work?<span>Seven silent failures and the fix for each.</span></a>
+    <a href="/svg-animation-not-working-in-img-tag/">SVG animation not working in an img tag<span>What embedding strips out and how to restructure the file.</span></a>
+  </nav>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>SVG Animation Checker — client-side tool, no upload, no tracking.</span>
+    <span class="r"><a href="/">Home</a> · <a href="/animated-check-mark/">Check mark gallery</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

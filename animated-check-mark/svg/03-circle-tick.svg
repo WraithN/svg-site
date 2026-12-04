@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Animated check mark 3 · SMIL sequence: the circle outline draws first, then the tick starts at 0.6s. -->
+  <circle cx="100" cy="100" r="72" fill="none" stroke="#4f46e5" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="452.4" stroke-dashoffset="452.4">
+    <animate attributeName="stroke-dashoffset"
+             values="452.4;0;0;452.4" keyTimes="0;0.35;0.85;1"
+             dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+  <path d="M64 102 L90 128 L138 74" fill="none" stroke="#0e8a5f"
+        stroke-width="12" stroke-linecap="round" stroke-linejoin="round"
+        stroke-dasharray="118" stroke-dashoffset="118">
+    <animate attributeName="stroke-dashoffset"
+             values="118;118;0;0;118" keyTimes="0;0.25;0.6;0.85;1"
+             dur="2.4s" repeatCount="indefinite"/>
+  </path>
+</svg>

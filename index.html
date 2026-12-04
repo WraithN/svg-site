@@ -3,18 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check SVG Animation Online — Free SVG Animation Checker &amp; Debugger</title>
-<meta name="description" content="Check SVG animation online for free. Drop or paste an SVG to detect SMIL, CSS and JS animations, preview playback, inspect timing, and debug broken animated SVG — entirely in your browser.">
+<title>Check SVG Animation Online — Free SVG Animation Checker</title>
+<meta name="description" content="Free online SVG animation checker and debugger. Drop or paste an SVG to detect SMIL, CSS and JS animations, preview playback, inspect timing, and fix broken animated SVG — entirely in your browser.">
 <meta name="keywords" content="check svg animation, svg animation checker, animated svg, svg animation validator, debug svg animation, smil animation, css keyframes svg">
 <link rel="canonical" href="https://checksvganimation.com/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://checksvganimation.com/">
 <meta property="og:title" content="Check SVG Animation Online — Free SVG Animation Checker">
-<meta property="og:description" content="Drop or paste an SVG to check its SMIL, CSS and JS animations: live preview, timing table and diagnostics for broken animated SVG. Runs 100% in your browser.">
-<meta name="twitter:card" content="summary">
+<meta property="og:description" content="Free SVG animation checker and debugger: detect SMIL, CSS and JS animations, preview playback and fix broken animated SVG, entirely in your browser.">
+<meta property="og:image" content="https://checksvganimation.com/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SVG Animation Checker interface showing the live preview, animation table and diagnostics panels">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Check SVG Animation Online — Free SVG Animation Checker">
-<meta name="twitter:description" content="Detect SMIL, CSS and script animations inside any SVG, preview playback and find broken animations instantly.">
+<meta name="twitter:description" content="Free SVG animation checker and debugger: detect SMIL, CSS and JS animations, preview playback and fix broken animated SVG.">
+<meta name="twitter:image" content="https://checksvganimation.com/og-image.png">
 <style>
   :root{
     --bg:#f6f7fb; --panel:#ffffff; --ink:#0f1420; --muted:#5c6679; --line:#e4e8f0;
@@ -348,6 +353,7 @@
         <li><a href="test-svg/05-mixed-smil-css-js.svg" download><code>05-mixed-smil-css-js.svg</code></a> — SMIL, CSS and a script in one file, with the script security warning.</li>
         <li><a href="test-svg/06-click-trigger.svg" download><code>06-click-trigger.svg</code></a> — event-triggered SMIL (<code>begin="go.click"</code>) that stays still until clicked.</li>
       </ul>
+      <p style="margin-top:12px">Building a success state? Browse the <a href="/animated-check-mark/">animated check mark gallery</a> — downloadable SVG and GIF ticks, each with a one-click link to test it in this checker.</p>
     </section>
 
     <section id="faq">
@@ -399,6 +405,7 @@
       "@type":"WebApplication",
       "name":"SVG Animation Checker",
       "url":"https://checksvganimation.com/",
+      "image":"https://checksvganimation.com/og-image.png",
       "inLanguage":"en",
       "applicationCategory":"DeveloperApplication",
       "operatingSystem":"Any",
@@ -1115,6 +1122,19 @@
     a.click();
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
   });
+
+  /* ---------- ?check=<same-origin svg path>：从素材页一键载入 ---------- */
+  (function autoLoadFromQuery(){
+    var p = new URLSearchParams(location.search).get("check");
+    if (!p || !/^[\w./-]+\.svg$/i.test(p) || p.indexOf("..") !== -1) return;
+    fetch(p).then(function(r){
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return r.text();
+    }).then(function(code){
+      codeInput.value = code;
+      loadSvg(code, p.split("/").pop());
+    }).catch(function(){});
+  })();
 
 })();
 </script>

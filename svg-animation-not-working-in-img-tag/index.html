@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVG Animation Not Working in an Img Tag? Here Is the Fix</title>
+<meta name="description" content="Why an animated SVG plays standalone but freezes inside an img tag: what the secure image context blocks, what SMIL and CSS survive, how CSP changes inline SVG, and how to restructure your file.">
+<meta name="keywords" content="svg animation not working in img tag, svg img tag animation, svg not animating in html, inline svg vs img animation, svg script blocked">
+<link rel="canonical" href="https://checksvganimation.com/svg-animation-not-working-in-img-tag/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://checksvganimation.com/svg-animation-not-working-in-img-tag/">
+<meta property="og:title" content="SVG Animation Not Working in an Img Tag? Here Is the Fix">
+<meta property="og:description" content="What the secure image context blocks, what survives, and how to restructure a scripted SVG so it animates everywhere.">
+<meta property="og:image" content="https://checksvganimation.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/assets/pages.css">
+<script type="application/ld+json">
+{
+  "@context":"https://schema.org",
+  "@graph":[
+    {
+      "@type":"Article",
+      "headline":"SVG Animation Not Working in an Img Tag? Here Is the Fix",
+      "description":"What the secure image context blocks, what SMIL and CSS survive, how CSP changes inline SVG, and how to restructure a scripted file.",
+      "image":"https://checksvganimation.com/og-image.png",
+      "datePublished":"2026-12-04",
+      "dateModified":"2026-12-04",
+      "mainEntityOfPage":"https://checksvganimation.com/svg-animation-not-working-in-img-tag/",
+      "author":{"@type":"Organization","name":"SVG Animation Checker"},
+      "publisher":{"@type":"Organization","name":"SVG Animation Checker","logo":{"@type":"ImageObject","url":"https://checksvganimation.com/favicon.svg"}}
+    },
+    {
+      "@type":"BreadcrumbList",
+      "itemListElement":[
+        {"@type":"ListItem","position":1,"name":"SVG Animation Checker","item":"https://checksvganimation.com/"},
+        {"@type":"ListItem","position":2,"name":"SVG animation not working in an img tag","item":"https://checksvganimation.com/svg-animation-not-working-in-img-tag/"}
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="/"><span class="mark">S</span><span>SVG Animation Checker</span></a>
+    <nav class="nav-links">
+      <a href="/#tool">Checker</a>
+      <a href="/#samples">Samples</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/animated-check-mark/">Check marks</a>
+    </nav>
+    <a class="nav-cta" href="/#tool">Check an SVG</a>
+  </div>
+</header>
+
+<main class="article">
+  <div class="crumb" style="padding-top:34px"><a href="/">Home</a> &rsaquo; Guides &rsaquo; SVG animation not working in an img tag</div>
+  <h1>SVG animation not working in an img tag</h1>
+  <p class="meta">Updated 4 December 2026 · 9 minute read · The embedding rule behind one of the checker's most frequently triggered warnings</p>
+
+  <p class="lead">You open the SVG directly and it moves. You drop it into the live preview and it still moves. Then you reference it with <code>&lt;img src="logo.svg"&gt;</code> on a real page and it freezes. Nothing in the file changed — its container did. An <code>&lt;img&gt;</code> tag does not render SVG as a mini web page; it renders it inside a locked-down image context. Understanding exactly what that context permits is the whole fix.</p>
+
+  <nav class="toc">
+    <strong>In this guide</strong>
+    <ol>
+      <li><a href="#why">Why img is a locked context</a></li>
+      <li><a href="#survives">What keeps animating inside img</a></li>
+      <li><a href="#blocked">What the image context blocks</a></li>
+      <li><a href="#csp">The CSP twist on inline SVG</a></li>
+      <li><a href="#methods">All four embedding methods compared</a></li>
+      <li><a href="#convert">Converting a scripted animation to declarative</a></li>
+      <li><a href="#decision">Decision table and checklist</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="why">1. Why img is a locked context</h2>
+  <p>Images are untrusted by design. A browser has no way to know where an image file came from, so when it loads an SVG through <code>&lt;img&gt;</code> it treats the document as passive media: it paints the vector graphics and runs declarative animation, but disables every capability that could execute logic, reach the parent page, or make network requests. The SVG becomes as inert as a PNG — it simply happens to be described in XML. This is not a bug or a missing feature; it is the security boundary that lets pages embed third-party images safely.</p>
+  <p>A direct consequence is that the same URL opened in a browser tab is a first-class document, while the same URL loaded through <code>&lt;img&gt;</code> is a restricted one. "It works when I open the file" therefore proves nothing about how it will behave as an image, which is exactly why the <a href="/#tool">SVG Animation Checker</a> reports script usage as a warning even when the preview plays perfectly.</p>
+
+  <h2 id="survives">2. What keeps animating inside img</h2>
+  <p>Both declarative animation engines survive the image context. SMIL elements — <code>&lt;animate&gt;</code>, <code>&lt;animateTransform&gt;</code>, <code>&lt;animateMotion&gt;</code>, <code>&lt;set&gt;</code> — run on the browser's native SMIL engine exactly as they do standalone, including loops, <code>keyTimes</code> timing and event-independent playback. CSS animations defined inside the SVG's own <code>&lt;style&gt;</code> block run too, because that stylesheet belongs to the SVG document itself rather than to the parent page. Hover-driven CSS inside an image cannot react to the mouse — there is no interactive surface — but load-time and infinite animations play normally.</p>
+  <p>This is why the <a href="/animated-check-mark/">animated check mark gallery</a> deliberately contains nothing but SMIL and CSS: every example loops correctly whether you open it directly, embed it with <code>&lt;img&gt;</code>, or use it as a CSS background.</p>
+
+  <h2 id="blocked">3. What the image context blocks</h2>
+  <p>The blocked list is short and absolute. First, <strong>all scripting is disabled</strong>: a <code>&lt;script&gt;</code> block never executes, so <code>requestAnimationFrame</code> loops, <code>setInterval</code> timers and animation libraries such as GSAP or anime.js simply never start — the element freezes on its initial frame. Second, <strong>inline event handlers are dead</strong>: <code>onclick</code>, <code>onload</code> and friends are script entry points, and the checker counts every <code>on*</code> attribute as a warning for precisely this reason. Third, <strong>external references fail</strong>: an SVG that pulls fonts, images or other assets from remote URLs cannot fetch them in the image context, so those pieces render as gaps or defaults; the checker flags every remote <code>href</code> so the problem is visible before deployment. Finally, there is <strong>no interactivity and no parent communication</strong>: the image cannot be driven by page JavaScript, cannot be styled by page CSS, and cannot bubble events outward.</p>
+
+  <h2 id="csp">4. The CSP twist on inline SVG</h2>
+  <p>Developers often reach for inline SVG — pasting the markup directly into the page — specifically because inline SVG runs scripts and shares the page's DOM. But inline placement introduces a different failure mode: the page's Content-Security-Policy now applies to the SVG's contents. A policy with <code>style-src 'self'</code> and no <code>'unsafe-inline'</code> directive strips the inline <code>&lt;style&gt;</code> block, which removes the <code>@keyframes</code> your CSS animation depends on, leaving a static graphic. Similarly, <code>script-src</code> restrictions can remove the very JavaScript you inlined the SVG to enable.</p>
+  <p>Notice the inversion: inside <code>&lt;img&gt;</code>, the SVG's own internal styles always apply because it is a separate document, but scripts are categorically banned; inline in the page, scripts and styles are possible but both become subject to the parent CSP. When an SVG animates on a staging page without a CSP and freezes in production where the security headers were tightened, this is the cause.</p>
+
+  <h2 id="methods">5. All four embedding methods compared</h2>
+  <p><strong><code>&lt;img&gt;</code></strong> is the simplest and safest: one request, perfect caching, no collision with page styles, SMIL and internal CSS run, everything interactive is blocked. <strong>CSS <code>background-image</code></strong> behaves like <code>&lt;img&gt;</code> for animation purposes — declarative motion plays, scripts do not — with the extra caveat that background images are skipped by some assistive technologies and cannot carry meaningful alt text. <strong><code>&lt;object&gt;</code> and <code>&lt;iframe&gt;</code></strong> load the SVG as a real document, so scripts run and internal interactivity works, subject to the SVG document's own policy; the cost is an extra request, a separate DOM boundary and more layout overhead. <strong>Inline SVG</strong> gives maximum capability: page CSS can restyle it, page JavaScript can drive it, fragments can be reused with <code>&lt;use&gt;</code>, and there is no additional network round trip — but the markup inflates your HTML, CSP applies, and a reused icon duplicated ten times ships ten times unless you externalize with <code>use</code> references.</p>
+
+  <h2 id="convert">6. Converting a scripted animation to declarative</h2>
+  <p>When an <code>&lt;img&gt;</code> embedding is non-negotiable — an icon system, an email-compatible asset, a user-upload field — the fix is to rebuild the motion without JavaScript. A <code>requestAnimationFrame</code> loop that updates <code>cx</code>/<code>cy</code> along a curve becomes an <code>&lt;animateMotion&gt;</code> with an <code>&lt;mpath&gt;</code> referencing the track; the homepage's path-motion sample shows the entire pattern in a dozen lines. A timer that toggles a class for a spinner becomes a CSS <code>@keyframes</code> rule with <code>animation: spin 1.6s linear infinite</code>, remembering <code>transform-box: fill-box</code> so rotation centers correctly. A click handler that calls <code>beginElement()</code> becomes SMIL's declarative trigger <code>begin="button.click"</code>, which works in standalone and <code>&lt;object&gt;</code> contexts — and if you must stay inside <code>&lt;img&gt;</code>, convert the interaction to a load-time or looping animation instead, since images have no input events at all.</p>
+  <p>After the conversion, run the file through the checker before re-embedding: a clean report with SMIL/CSS entries and zero script warnings is proof the animation no longer depends on anything the image context removes.</p>
+
+  <h2 id="decision">7. Decision table and checklist</h2>
+  <ul>
+    <li><strong>Need caching, simple markup, no interaction?</strong> Use <code>&lt;img&gt;</code> and keep the file to SMIL plus internal CSS.</li>
+    <li><strong>Need page-driven state, hover effects, or recoloring?</strong> Inline the SVG and audit the production CSP for <code>style-src</code> and <code>script-src</code>.</li>
+    <li><strong>Need a self-contained interactive document?</strong> Use <code>&lt;object&gt;</code> or <code>&lt;iframe&gt;</code> and accept the extra request and boundary.</li>
+    <li><strong>Decorative motion with no alt-text requirement?</strong> <code>background-image</code> works, with the same script restrictions as <code>&lt;img&gt;</code>.</li>
+    <li><strong>Email, CMS upload or sanitizer pipeline?</strong> Strip scripts and handlers by construction; ship declarative-only SVG or a GIF fallback like the one in the <a href="/animated-check-mark/">check mark gallery</a>.</li>
+  </ul>
+  <div class="callout">
+    <strong>Pre-embedding checklist.</strong>
+    <ol style="margin:8px 0 0">
+      <li>The checker reports no <code>&lt;script&gt;</code> blocks and no <code>on*</code> handlers for anything destined for <code>&lt;img&gt;</code>.</li>
+      <li>Every animation is SMIL or internal CSS with an explicit duration and a resolved target.</li>
+      <li>No remote <code>href</code> references — fonts and images are embedded or inlined.</li>
+      <li>For inline SVG, the production CSP allows the inline styles or scripts the motion requires.</li>
+      <li>The file has been tested through the actual embedding tag, not only opened standalone.</li>
+    </ol>
+  </div>
+  <p>If the diagnostic list is confusing, the companion guide on <a href="/why-does-my-svg-animation-not-work/">why SVG animations fail</a> explains each rule in plain English, and <a href="/smil-vs-css-animation/">SMIL vs CSS animation</a> helps you pick the declarative engine that survives your target embedding method.</p>
+
+  <nav class="prevnext">
+    <a href="/why-does-my-svg-animation-not-work/">Why does my SVG animation not work?<span>Seven silent failures and the fix for each.</span></a>
+    <a href="/smil-vs-css-animation/">SMIL vs CSS animation for SVG<span>Which declarative engine should your SVG use?</span></a>
+  </nav>
+</main>
+
+<footer>
+  <div class="foot">
+    <span>SVG Animation Checker — client-side tool, no upload, no tracking.</span>
+    <span class="r"><a href="/">Home</a> · <a href="/animated-check-mark/">Check mark gallery</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
