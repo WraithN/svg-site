@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 170" width="280" height="170">
+  <!-- Case 5 · all three types mixed: SMIL + CSS + script. Expect 3 animations plus a script security warning. -->
+  <style>
+    .fade{animation:fade 2s ease-in-out infinite alternate}
+    @keyframes fade{from{opacity:1}to{opacity:.25}}
+  </style>
+
+  <rect class="fade" x="24" y="30" width="56" height="56" rx="8" fill="#4f46e5"/>
+
+  <circle cx="200" cy="58" r="22" fill="#22c55e">
+    <animate attributeName="cx" values="60;230;60" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <script><![CDATA[
+    var c = document.querySelectorAll('circle')[0];
+    var t = 0;
+    (function loop(){
+      t += 0.02;
+      c.setAttribute('cy', 120 + Math.sin(t) * 30);
+      requestAnimationFrame(loop);
+    })();
+  ]]></script>
+</svg>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 90" width="200" height="90">
+  <!-- Case 2 · CSS keyframes: expect 3 CSS animations, 0 errors; three dots bounce in sequence. -->
+  <style>
+    .d1{animation:bounce 1.2s ease-in-out infinite}
+    .d2{animation:bounce 1.2s ease-in-out .15s infinite}
+    .d3{animation:bounce 1.2s ease-in-out .3s infinite}
+    @keyframes bounce{
+      0%,100%{transform:translateY(6px);opacity:.35}
+      50%{transform:translateY(-10px);opacity:1}
+    }
+    circle{transform-box:fill-box;transform-origin:center}
+  </style>
+  <circle class="d1" cx="70" cy="50" r="10" fill="#4f46e5"/>
+  <circle class="d2" cx="100" cy="50" r="10" fill="#6366f1"/>
+  <circle class="d3" cx="130" cy="50" r="10" fill="#818cf8"/>
+</svg>

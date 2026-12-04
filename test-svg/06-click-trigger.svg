@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 140" width="300" height="140">
+  <!-- Case 6 · event trigger: begin="go.click" does not play on load; click the label to run it. Expect 1 INFO. -->
+  <rect id="box" x="24" y="40" width="56" height="44" rx="8" fill="#4f46e5">
+    <animate id="slide" attributeName="x" from="24" to="210" dur="1.2s" begin="go.click" fill="freeze"/>
+  </rect>
+
+  <g id="go" style="cursor:pointer">
+    <rect x="24" y="100" width="96" height="28" rx="14" fill="#eef0ff"/>
+    <text x="72" y="119" font-family="system-ui,sans-serif" font-size="12" font-weight="600" fill="#4f46e5" text-anchor="middle">click me</text>
+  </g>
+</svg>

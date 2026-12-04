@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 200" width="320" height="200">
+  <!-- Case 1 · animateMotion + mpath: expect 2 animations, 0 errors, 0 warnings; two balls run along the curve. -->
+  <defs>
+    <path id="track" d="M40 160 C 100 30 220 30 280 160" fill="none"/>
+  </defs>
+  <use xlink:href="#track" stroke="#e2e6f0" stroke-width="2"/>
+  <circle r="9" fill="#4f46e5">
+    <animateMotion dur="3s" repeatCount="indefinite">
+      <mpath xlink:href="#track"/>
+    </animateMotion>
+  </circle>
+  <circle r="5" fill="#22c55e">
+    <animateMotion dur="3s" begin="1.5s" repeatCount="indefinite">
+      <mpath xlink:href="#track"/>
+    </animateMotion>
+  </circle>
+</svg>
