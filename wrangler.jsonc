@@ -1,12 +1,19 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "svg-site",
+  "main": "worker.js",
   "compatibility_date": "2026-11-01",
+  "workers_dev": true,
   "observability": {
     "enabled": true
   },
+  "routes": [
+    { "pattern": "checksvganimation.com", "custom_domain": true },
+    { "pattern": "www.checksvganimation.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
   }
 }

@@ -5,7 +5,9 @@ or paste its markup to see every SMIL, CSS and JavaScript animation inside it �
 timing, repeats, easing — plus diagnostics for the errors that make an animated
 SVG silently fail. Nothing is uploaded to a server.
 
-Live site: <https://svg-site.nathon-wang713.workers.dev/>
+Live site: <https://checksvganimation.com/>
+(`www.checksvganimation.com` 301-redirects to the apex; the workers.dev URL
+<https://svg-site.nathon-wang713.workers.dev/> stays available as a fallback).
 
 ## Features
 
@@ -48,10 +50,11 @@ configured by `wrangler.jsonc`:
 npx wrangler deploy
 ```
 
-The site is served at <https://svg-site.nathon-wang713.workers.dev/>. A custom
-domain can be attached in the Cloudflare dashboard. Any static host (GitHub
-Pages, Netlify, Vercel, S3) works the same way — publish the repository root
-as the output directory.
+The site is served at <https://checksvganimation.com/> via two Workers custom
+domains (apex + www). `worker.js` only handles the www-to-apex 301; every
+other request falls through to the static assets binding. Any static host
+(GitHub Pages, Netlify, Vercel, S3) works the same way — publish the
+repository root as the output directory and remove the Worker entry point.
 
 `.github/workflows/uptime.yml` runs a daily external HTTP probe and can be
 triggered manually via `workflow_dispatch`.

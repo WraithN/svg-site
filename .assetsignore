@@ -17,4 +17,5 @@ node_modules
 .gitignore
 .assetsignore
 wrangler.jsonc
+worker.js
 README.md

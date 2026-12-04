@@ -9,29 +9,48 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     env:
-      BASE: https://svg-site.nathon-wang713.workers.dev
+      APEX: https://checksvganimation.com
+      WWW: https://www.checksvganimation.com
+      FALLBACK: https://svg-site.nathon-wang713.workers.dev
     steps:
       - name: Probe production URLs
         run: |
           set -euo pipefail
           for path in / /robots.txt /sitemap.xml /favicon.svg /test-svg/01-path-motion.svg; do
-            code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 30 "$BASE$path")
-            echo "$path -> $code"
+            code=$(curl -sS -o /tmp/body -w '%{http_code}' --max-time 30 "$APEX$path")
+            echo "apex $path -> $code"
             test "$code" = "200"
           done
 
           # SEO copy must be present in the served HTML
-          curl -sS --max-time 30 "$BASE/" -o /tmp/home.html
+          curl -sS --max-time 30 "$APEX/" -o /tmp/home.html
           grep -q 'Check SVG animation online' /tmp/home.html
+          grep -q 'rel="canonical" href="https://checksvganimation.com/"' /tmp/home.html
 
           # Custom security header from _headers must be applied
-          curl -sS -D /tmp/headers -o /dev/null --max-time 30 "$BASE/"
+          curl -sS -D /tmp/headers -o /dev/null --max-time 30 "$APEX/"
           grep -qi 'x-content-type-options: nosniff' /tmp/headers
 
           # Unknown path must serve the branded 404 page with a real 404 status
-          code=$(curl -sS -o /tmp/notfound -w '%{http_code}' --max-time 30 "$BASE/no-such-page")
-          echo "/no-such-page -> $code"
+          code=$(curl -sS -o /tmp/notfound -w '%{http_code}' --max-time 30 "$APEX/no-such-page")
+          echo "apex /no-such-page -> $code"
           test "$code" = "404"
           grep -q 'Page not found' /tmp/notfound
+
+          # www must 301 to the apex
+          code=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$WWW/")
+          echo "www / -> $code"
+          echo "$code" | grep -q '^301 '
+          echo "$code" | grep -q 'https://checksvganimation.com/'
+
+          # Plain HTTP must redirect to HTTPS
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "http://checksvganimation.com/")
+          echo "http apex / -> $code"
+          test "$code" = "301" -o "$code" = "308"
+
+          # workers.dev fallback still serves the site
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$FALLBACK/")
+          echo "workers.dev / -> $code"
+          test "$code" = "200"
 
           echo 'All uptime probes passed'
