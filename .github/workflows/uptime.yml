@@ -21,14 +21,17 @@ jobs:
           done
 
           # SEO copy must be present in the served HTML
-          curl -sS --max-time 30 "$BASE/" | grep -q 'Check SVG animation online'
+          curl -sS --max-time 30 "$BASE/" -o /tmp/home.html
+          grep -q 'Check SVG animation online' /tmp/home.html
 
           # Custom security header from _headers must be applied
-          curl -sS -D - -o /dev/null --max-time 30 "$BASE/" | grep -qi 'x-content-type-options: nosniff'
+          curl -sS -D /tmp/headers -o /dev/null --max-time 30 "$BASE/"
+          grep -qi 'x-content-type-options: nosniff' /tmp/headers
 
           # Unknown path must serve the branded 404 page with a real 404 status
-          code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$BASE/no-such-page")
+          code=$(curl -sS -o /tmp/notfound -w '%{http_code}' --max-time 30 "$BASE/no-such-page")
           echo "/no-such-page -> $code"
           test "$code" = "404"
+          grep -q 'Page not found' /tmp/notfound
 
           echo 'All uptime probes passed'
