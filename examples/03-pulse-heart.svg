@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 3 · SMIL heartbeat: scale pulse driven by animateTransform around the canvas center. -->
+  <g>
+    <animateTransform attributeName="transform" type="scale"
+                      values="1;1.18;1;1.08;1" keyTimes="0;0.25;0.45;0.62;1"
+                      dur="1.2s" repeatCount="indefinite"
+                      calcMode="spline" keySplines="0.4 0 0.2 1;0 0 1 1;0.4 0 0.2 1;0 0 1 1"/>
+    <path d="M100 158 C48 118 28 90 28 62 C28 40 45 26 66 26 C82 26 94 35 100 49 C106 35 118 26 134 26 C155 26 172 40 172 62 C172 90 152 118 100 158 Z"
+          fill="#e5484d"/>
+  </g>
+</svg>

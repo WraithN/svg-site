@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 320 200" width="320" height="200">
+  <!-- Example 5 · SMIL animateMotion: a particle travels an S-curve on an endless loop. -->
+  <defs>
+    <path id="curve" d="M30 160 C110 20 210 20 290 160" fill="none"/>
+  </defs>
+  <use xlink:href="#curve" stroke="#e4e8f0" stroke-width="3" stroke-dasharray="6 8"/>
+  <circle r="12" fill="#4f46e5">
+    <animateMotion dur="3.4s" repeatCount="indefinite" calcMode="linear">
+      <mpath xlink:href="#curve"/>
+    </animateMotion>
+  </circle>
+  <circle r="6" fill="#22c55e">
+    <animateMotion dur="3.4s" begin="1.7s" repeatCount="indefinite" calcMode="linear">
+      <mpath xlink:href="#curve"/>
+    </animateMotion>
+  </circle>
+</svg>

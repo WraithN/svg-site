@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 9 · SMIL twinkle: opacity and scale alternate on a four-point star. -->
+  <g>
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="scale"
+                      values="1;0.8;1" keyTimes="0;0.5;1"
+                      dur="1.8s" repeatCount="indefinite"/>
+    <path d="M100 24 L116 84 L176 100 L116 116 L100 176 L84 116 L24 100 L84 84 Z" fill="#f59e0b"/>
+  </g>
+</svg>

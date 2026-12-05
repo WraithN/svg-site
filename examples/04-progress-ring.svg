@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 4 · SMIL progress ring: stroke-dashoffset fills the circle, holds, then resets. -->
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#e4e8f0" stroke-width="14"/>
+  <circle cx="100" cy="100" r="76" fill="none" stroke="#4f46e5" stroke-width="14"
+          stroke-linecap="round" transform="rotate(-90 100 100)"
+          stroke-dasharray="477.5" stroke-dashoffset="477.5">
+    <animate attributeName="stroke-dashoffset"
+             values="477.5;0;0;477.5" keyTimes="0;0.55;0.85;1"
+             dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="100" cy="100" r="46" fill="#eef0ff"/>
+</svg>

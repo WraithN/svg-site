@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 8 · CSS gear: an 8-tooth gear rotating around its own fill-box center. -->
+  <style>
+    .gear{transform-box:fill-box;transform-origin:center;animation:rotate 4s linear infinite}
+    @keyframes rotate{to{transform:rotate(360deg)}}
+  </style>
+  <g class="gear" fill="#4f46e5">
+    <path d="M100 26 L108 26 L111 44 C116 45 121 47 125 50 L141 41 L149 49 L140 65 C143 69 145 74 146 79 L164 82 L164 90 L146 93 C145 98 143 103 140 107 L149 123 L141 131 L125 122 C121 125 116 127 111 128 L108 146 L100 146 L97 128 C92 127 87 125 83 122 L67 131 L59 123 L68 107 C65 103 63 98 62 93 L44 90 L44 82 L62 79 C63 74 65 69 68 65 L59 49 L67 41 L83 50 C87 47 92 45 97 44 Z"/>
+    <circle cx="100" cy="86" r="22" fill="#f6f7fb"/>
+  </g>
+</svg>

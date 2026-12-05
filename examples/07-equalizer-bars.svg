@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160">
+  <!-- Example 7 · CSS audio equalizer: five bars scale from the bottom with staggered delays. -->
+  <style>
+    .bar{transform-box:fill-box;transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+    .b2{animation-delay:.15s}.b3{animation-delay:.3s}.b4{animation-delay:.45s}.b5{animation-delay:.6s}
+    @keyframes eq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+  </style>
+  <rect class="bar b1" x="40"  y="30" width="24" height="110" rx="8" fill="#4f46e5"/>
+  <rect class="bar b2" x="80"  y="30" width="24" height="110" rx="8" fill="#6366f1"/>
+  <rect class="bar b3" x="120" y="30" width="24" height="110" rx="8" fill="#818cf8"/>
+  <rect class="bar b4" x="160" y="30" width="24" height="110" rx="8" fill="#6366f1"/>
+  <rect class="bar b5" x="176" y="30" width="24" height="110" rx="8" fill="#4f46e5"/>
+</svg>

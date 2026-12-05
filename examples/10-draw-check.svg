@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 10 · SMIL stroke draw-on: an indigo check draws itself, holds, then redraws. -->
+  <path d="M46 106 L84 144 L156 60"
+        fill="none" stroke="#4f46e5" stroke-width="15"
+        stroke-linecap="round" stroke-linejoin="round"
+        stroke-dasharray="170" stroke-dashoffset="170">
+    <animate attributeName="stroke-dashoffset"
+             values="170;0;0;170" keyTimes="0;0.45;0.85;1"
+             dur="2.2s" repeatCount="indefinite"
+             calcMode="spline" keySplines="0.4 0 0.2 1;0 0 1 1;0 0 1 1"/>
+  </path>
+</svg>

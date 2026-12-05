@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 1 · CSS dual-ring loading spinner: two arcs rotating in opposite directions. -->
+  <style>
+    .spinner{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
+    .spinner.rev{animation-direction:reverse;animation-duration:1.9s}
+    @keyframes spin{to{transform:rotate(360deg)}}
+  </style>
+  <g class="spinner">
+    <circle cx="100" cy="100" r="70" fill="none" stroke="#4f46e5" stroke-width="12"
+            stroke-linecap="round" stroke-dasharray="90 350"/>
+  </g>
+  <g class="spinner rev">
+    <circle cx="100" cy="100" r="48" fill="none" stroke="#22c55e" stroke-width="10"
+            stroke-linecap="round" stroke-dasharray="60 240"/>
+  </g>
+</svg>

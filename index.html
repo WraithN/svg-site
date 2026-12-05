@@ -162,6 +162,27 @@
   .foot{max-width:1180px;margin:0 auto;padding:22px 20px;display:flex;gap:16px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
   .foot .r{margin-left:auto}
 
+  /* 可用动画示例网格 */
+  .ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:16px 0 8px}
+  .ex-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+  .ex-preview{height:150px;display:grid;place-items:center;background:#fbfcff;background-image:radial-gradient(circle at 1px 1px,rgba(15,20,32,.06) 1px,transparent 0);background-size:14px 14px;border-bottom:1px solid var(--line)}
+  .ex-preview img{width:112px;height:112px;object-fit:contain}
+  .ex-body{padding:11px 13px 13px;display:flex;flex-direction:column;gap:7px;flex:1}
+  .ex-body .nm{font-size:13px;font-weight:650}
+  .ex-body .ds{font-size:12px;color:var(--muted);flex:1;line-height:1.55;margin:0}
+  .ex-actions{display:flex;gap:6px}
+  .ex-actions a{font-size:12px;font-weight:600;padding:6px 10px;border-radius:8px;border:1px solid var(--line);color:var(--ink)}
+  .ex-actions a:hover{text-decoration:none;background:#f7f8fc}
+  .ex-actions a.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .ex-actions a.primary:hover{background:#4238d2}
+
+  /* 排查清单 */
+  .checklist{display:grid;gap:10px;margin:14px 0 4px}
+  .check-item{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  .check-item .num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--brand-soft);color:#3f37b8;font-size:12.5px;font-weight:800;display:grid;place-items:center;margin-top:2px}
+  .check-item h3{margin:0 0 3px;font-size:14.5px}
+  .check-item p{margin:0;font-size:13px;color:var(--muted);max-width:none;line-height:1.6}
+
   @media (max-width:900px){
     .grid{grid-template-columns:1fr}
     .steps{grid-template-columns:1fr}
@@ -173,6 +194,7 @@
     .timeline{overflow-x:auto}
     .timeline svg{min-width:540px}
     .sec-h{flex-wrap:wrap;gap:4px 10px}
+    .ex-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
   }
 </style>
 </head>
@@ -183,7 +205,8 @@
     <div class="brand"><span class="mark">S</span><span>SVG Animation Checker</span></div>
     <nav class="nav-links">
       <a href="#tool">Checker</a>
-      <a href="#how">How it works</a>
+      <a href="#examples">Examples</a>
+      <a href="#reasons">Troubleshooting</a>
       <a href="#samples">Samples</a>
       <a href="#faq">FAQ</a>
     </nav>
@@ -322,7 +345,7 @@
 
     <section>
       <h2>Why an animated SVG looks dead</h2>
-      <p>The three failures below cover most real-world cases, and each one is reported by the diagnostics panel above.</p>
+      <p>The three failures below cover most real-world cases, and each one is reported by the diagnostics panel above. The full triage walkthrough lives in <a href="/why-does-my-svg-animation-not-work/">why does my SVG animation not work</a>, and embedding-specific failures are covered in <a href="/svg-animation-not-working-in-img-tag/">SVG animation not working in an img tag</a>.</p>
       <h3>1. The animation has no duration</h3>
       <p>In SMIL, <code>dur</code> defaults to <code>indefinite</code>. An <code>&lt;animate&gt;</code> without <code>dur</code> simply never advances, so the graphic sits still with no error in the console.</p>
       <h3>2. The animation is outside its target</h3>
@@ -331,15 +354,146 @@
       <p>SVG elements use <code>transform-box</code> differently from HTML boxes. A spinner that rotates around the wrong origin, or an <code>animation-name</code> that does not match any <code>@keyframes</code>, produces a static image.</p>
     </section>
 
+    <section id="reasons">
+      <h2>5 common reasons your SVG animation is not working</h2>
+      <p>Run through this checklist before you open a ticket — every item here is a rule the checker above evaluates automatically, and each one can freeze an animated SVG without a single console error.</p>
+      <div class="checklist">
+        <div class="check-item">
+          <div class="num">1</div>
+          <div>
+            <h3>Missing or zero duration</h3>
+            <p>SMIL without <code>dur</code> defaults to <code>indefinite</code> and never advances; a CSS <code>animation</code> shorthand without a time value defaults to <code>0s</code> and finishes instantly. Add an explicit duration such as <code>dur="2s"</code> or <code>1.6s</code>.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="num">2</div>
+          <div>
+            <h3>Orphaned animation target</h3>
+            <p>The <code>&lt;animate&gt;</code> sits outside its element, or its <code>href="#id"</code> points at an id that was renamed or deleted. The browser drops the animation silently — restore the parent/child relationship or the referenced id.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="num">3</div>
+          <div>
+            <h3>Keyframes name mismatch</h3>
+            <p><code>animation: pulse ...</code> only runs if a <code>@keyframes pulse</code> block exists with the exact same spelling. A plural, a typo or a find-and-replace leftover leaves the element static with no warning.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="num">4</div>
+          <div>
+            <h3>Selector matches nothing</h3>
+            <p>A valid rule aimed at a class the exported SVG no longer contains is dead code. Test the selector against the SVG document itself; the checker flags every animated rule with zero matched elements.</p>
+          </div>
+        </div>
+        <div class="check-item">
+          <div class="num">5</div>
+          <div>
+            <h3>Embedding blocks the engine</h3>
+            <p>An <code>&lt;img&gt;</code> tag runs SMIL and CSS but blocks all scripts and event handlers; a strict CSP can additionally strip inline <code>&lt;style&gt;</code> blocks. Rebuild scripted motion declaratively — read the <a href="/svg-animation-not-working-in-img-tag/">img-tag embedding guide</a> for the full matrix.</p>
+          </div>
+        </div>
+      </div>
+      <p>Want the longer version with code samples? See the complete <a href="/why-does-my-svg-animation-not-work/">seven-failure debugging guide</a>.</p>
+    </section>
+
     <section id="why-check">
       <h2>Why check SVG animation before you ship</h2>
       <p>An animated SVG fails quietly. A missing <code>dur</code>, a mistyped <code>@keyframes</code> name or a rule that matches no element throws no console error — just a graphic that sits still. When you check SVG animation files before release, you catch those silent failures instead of your visitors finding them.</p>
       <ul>
         <li><strong>Embedding changes behaviour.</strong> The same file can animate inline, freeze inside an <code>&lt;img&gt;</code> tag, or lose its scripts under a strict Content-Security-Policy. The diagnostics tell you which features each embedding method will break.</li>
-        <li><strong>Three animation engines, three rule sets.</strong> SMIL, CSS keyframes and JavaScript timers each fail differently. This checker parses all three from the raw XML instead of guessing from a screenshot.</li>
+        <li><strong>Three animation engines, three rule sets.</strong> SMIL, CSS keyframes and JavaScript timers each fail differently. This checker parses all three from the raw XML instead of guessing from a screenshot — and if you are choosing an engine, the <a href="/smil-vs-css-animation/">SMIL vs CSS animation comparison</a> maps the trade-offs.</li>
         <li><strong>Timing bugs need slow motion.</strong> A one-frame flicker or a misaligned <code>keyTimes</code> list is invisible at normal speed. Replay at 0.25× and read the exact begin, duration and repeat count of every animation.</li>
         <li><strong>Private by construction.</strong> Files never leave the browser, so you can check SVG animation in client work and unreleased product assets without a data-processing agreement.</li>
       </ul>
+    </section>
+
+    <section id="examples">
+      <h2>Animated SVG examples you can check right now</h2>
+      <p>Ten production-ready animated SVGs — loaders, feedback states and decorative motion, built with valid SMIL or CSS only. Click <strong>Check in the tool</strong> to send any file straight into the checker above and inspect its timing, or download it and adapt it for your own project.</p>
+      <div class="ex-grid">
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/01-loading-spinner.svg" alt="Animated SVG loading spinner with two rotating arcs" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Loading spinner</div>
+            <p class="ds">Two arcs rotating in opposite directions with pure CSS keyframes.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/01-loading-spinner.svg#tool">Check in the tool</a><a href="examples/01-loading-spinner.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/02-bouncing-dots.svg" alt="Animated SVG of three bouncing dots" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Bouncing dots</div>
+            <p class="ds">Three staggered CSS dots — the classic typing or loading indicator.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/02-bouncing-dots.svg#tool">Check in the tool</a><a href="examples/02-bouncing-dots.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/03-pulse-heart.svg" alt="Animated SVG heart pulsing with SMIL" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Pulse heart</div>
+            <p class="ds">A heartbeat scale curve built with one SMIL <code>animateTransform</code>.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/03-pulse-heart.svg#tool">Check in the tool</a><a href="examples/03-pulse-heart.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/04-progress-ring.svg" alt="Animated SVG progress ring filling with a SMIL stroke animation" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Progress ring</div>
+            <p class="ds">Stroke-dashoffset fill on a loop — the standard circular progress pattern.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/04-progress-ring.svg#tool">Check in the tool</a><a href="examples/04-progress-ring.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/05-path-motion.svg" alt="Animated SVG particles moving along a curved SMIL path" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Path motion</div>
+            <p class="ds">Two particles following an S-curve via <code>animateMotion</code> + <code>mpath</code>.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/05-path-motion.svg#tool">Check in the tool</a><a href="examples/05-path-motion.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/06-color-cycle.svg" alt="Animated SVG circle cycling through colors with SMIL" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Color cycle</div>
+            <p class="ds">SMIL interpolates the fill through four colors — no JavaScript needed.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/06-color-cycle.svg#tool">Check in the tool</a><a href="examples/06-color-cycle.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/07-equalizer-bars.svg" alt="Animated SVG audio equalizer bars" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Equalizer bars</div>
+            <p class="ds">Five CSS bars scaling from the bottom with staggered delays.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/07-equalizer-bars.svg#tool">Check in the tool</a><a href="examples/07-equalizer-bars.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/08-rotating-gear.svg" alt="Animated SVG gear rotating with CSS" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Rotating gear</div>
+            <p class="ds">An eight-tooth gear spinning around its own <code>fill-box</code> center.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/08-rotating-gear.svg#tool">Check in the tool</a><a href="examples/08-rotating-gear.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/09-twinkle-star.svg" alt="Animated SVG twinkling star built with SMIL opacity and scale" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Twinkle star</div>
+            <p class="ds">Opacity and scale alternating together — two SMIL elements in sync.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/09-twinkle-star.svg#tool">Check in the tool</a><a href="examples/09-twinkle-star.svg" download>SVG</a></div>
+          </div>
+        </article>
+        <article class="ex-card">
+          <div class="ex-preview"><img src="examples/10-draw-check.svg" alt="Animated SVG check mark drawing itself with SMIL" width="112" height="112" loading="lazy"></div>
+          <div class="ex-body">
+            <div class="nm">Draw-on check</div>
+            <p class="ds">An indigo tick that draws itself with an eased stroke-dashoffset loop.</p>
+            <div class="ex-actions"><a class="primary" href="/?check=examples/10-draw-check.svg#tool">Check in the tool</a><a href="examples/10-draw-check.svg" download>SVG</a></div>
+          </div>
+        </article>
+      </div>
+      <p>Need success-state artwork specifically? The <a href="/animated-check-mark/">animated check mark gallery</a> collects more tick variants plus a GIF fallback. For broken-file practice instead of working examples, see the failure fixtures below.</p>
     </section>
 
     <section id="samples">
@@ -353,7 +507,6 @@
         <li><a href="test-svg/05-mixed-smil-css-js.svg" download><code>05-mixed-smil-css-js.svg</code></a> — SMIL, CSS and a script in one file, with the script security warning.</li>
         <li><a href="test-svg/06-click-trigger.svg" download><code>06-click-trigger.svg</code></a> — event-triggered SMIL (<code>begin="go.click"</code>) that stays still until clicked.</li>
       </ul>
-      <p style="margin-top:12px">Building a success state? Browse the <a href="/animated-check-mark/">animated check mark gallery</a> — downloadable SVG and GIF ticks, each with a one-click link to test it in this checker.</p>
     </section>
 
     <section id="faq">
@@ -385,6 +538,26 @@
       <details>
         <summary>Can I check SVG animation files offline?</summary>
         <div class="a">Yes. Once the page has loaded, parsing, previewing and diagnostics all run locally with no network requests. Save the page and you can check SVG animation files offline or on a restricted network.</div>
+      </details>
+      <details>
+        <summary>Why is my SVG animation not working even though the code looks fine?</summary>
+        <div class="a">Almost always one of five silent failures: a missing <code>dur</code>, an animation outside its target, a mistyped <code>@keyframes</code> name, a selector that matches nothing, or an embedding method that blocks the animation engine. The checker reports each one by name; the full walkthrough is in <a href="/why-does-my-svg-animation-not-work/">why does my SVG animation not work</a>.</div>
+      </details>
+      <details>
+        <summary>Should I use SMIL or CSS for SVG animation?</summary>
+        <div class="a">Use SMIL for self-contained graphics, motion along a path and chained timing; use CSS when page state and pseudo-classes drive the motion. Both run inside an <code>&lt;img&gt;</code> tag and are supported by every current browser. The full point-by-point comparison is in <a href="/smil-vs-css-animation/">SMIL vs CSS animation for SVG</a>.</div>
+      </details>
+      <details>
+        <summary>Why does the animation stop when the SVG is in an img tag?</summary>
+        <div class="a">The image context blocks all scripts, event handlers and external references for security, while SMIL and CSS keep running. If your motion depended on JavaScript, it freezes — rebuild it declaratively. The complete embedding matrix is in <a href="/svg-animation-not-working-in-img-tag/">SVG animation not working in an img tag</a>.</div>
+      </details>
+      <details>
+        <summary>Can this checker fix my SVG automatically?</summary>
+        <div class="a">No, and that is deliberate: it diagnoses rather than rewrites your file. Each finding names the exact element and the rule it violates, so you apply the fix yourself without an opaque tool changing your markup. The preview and quarter-speed replay make the effect of each edit immediately visible.</div>
+      </details>
+      <details>
+        <summary>Is there a file size limit, and does it work on mobile?</summary>
+        <div class="a">There is no server-side limit because nothing is uploaded — parsing happens in your browser's memory, and only available RAM constrains very large files. The page is fully responsive and the same engine runs on phone and tablet browsers, so you can check SVG animation files on any device.</div>
       </details>
     </section>
   </div>
@@ -422,7 +595,12 @@
         {"@type":"Question","name":"Is SMIL still supported?","acceptedAnswer":{"@type":"Answer","text":"Yes. Blink, WebKit and Gecko all still ship SMIL even though the specification is marked deprecated."}},
         {"@type":"Question","name":"Can I check an SVG that is already live on a URL?","acceptedAnswer":{"@type":"Answer","text":"Save it locally first, then drop it in. Browsers block cross-origin reads of SVG markup, so a remote URL cannot be inspected directly."}},
         {"@type":"Question","name":"How do I check whether an SVG is animated?","acceptedAnswer":{"@type":"Answer","text":"Drop the file into the checker or paste its markup into the Code tab. The parser lists every SMIL element, CSS animation rule and script it finds; if the list is empty, the SVG is static."}},
-        {"@type":"Question","name":"Can I check SVG animation files offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Once the page has loaded, all parsing, previewing and diagnostics run locally with no network requests, so the saved page works offline or on a restricted network."}}
+        {"@type":"Question","name":"Can I check SVG animation files offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. Once the page has loaded, all parsing, previewing and diagnostics run locally with no network requests, so the saved page works offline or on a restricted network."}},
+        {"@type":"Question","name":"Why is my SVG animation not working even though the code looks fine?","acceptedAnswer":{"@type":"Answer","text":"Almost always one of five silent failures: a missing dur, an animation outside its target, a mistyped @keyframes name, a selector that matches nothing, or an embedding method that blocks the animation engine. The checker reports each one by name."}},
+        {"@type":"Question","name":"Should I use SMIL or CSS for SVG animation?","acceptedAnswer":{"@type":"Answer","text":"Use SMIL for self-contained graphics, motion along a path and chained timing; use CSS when page state and pseudo-classes drive the motion. Both run inside an img tag and are supported by every current browser."}},
+        {"@type":"Question","name":"Why does the animation stop when the SVG is in an img tag?","acceptedAnswer":{"@type":"Answer","text":"The image context blocks all scripts, event handlers and external references for security, while SMIL and CSS keep running. If the motion depended on JavaScript, it freezes and must be rebuilt declaratively."}},
+        {"@type":"Question","name":"Can this checker fix my SVG automatically?","acceptedAnswer":{"@type":"Answer","text":"No. It diagnoses rather than rewrites your file: each finding names the exact element and the rule it violates, so you apply the fix yourself without an opaque tool changing your markup."}},
+        {"@type":"Question","name":"Is there a file size limit, and does it work on mobile?","acceptedAnswer":{"@type":"Answer","text":"There is no server-side limit because nothing is uploaded; only browser memory constrains very large files. The responsive page runs the same engine on phone and tablet browsers."}}
       ]
     }
   ]

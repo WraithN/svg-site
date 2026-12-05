@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <!-- Example 6 · SMIL color cycle: fill interpolates through four brand colors on a loop. -->
+  <circle cx="100" cy="100" r="70" fill="#4f46e5">
+    <animate attributeName="fill"
+             values="#4f46e5;#22c55e;#f59e0b;#e5484d;#4f46e5"
+             dur="4s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="100" cy="100" r="34" fill="#ffffff" opacity="0.9"/>
+</svg>
