@@ -32,7 +32,8 @@ jobs:
           grep -qi 'x-content-type-options: nosniff' /tmp/headers
 
           # Unknown path must serve the branded 404 page with a real 404 status
-          code=$(curl -sS -o /tmp/notfound -w '%{http_code}' --max-time 30 "$APEX/no-such-page")
+          # (extensionless paths 301 to their slashed form first, so follow redirects)
+          code=$(curl -sS -L -o /tmp/notfound -w '%{http_code}' --max-time 30 "$APEX/no-such-page")
           echo "apex /no-such-page -> $code"
           test "$code" = "404"
           grep -q 'Page not found' /tmp/notfound
@@ -43,10 +44,38 @@ jobs:
           echo "$code" | grep -q '^301 '
           echo "$code" | grep -q 'https://checksvganimation.com/'
 
-          # Plain HTTP must redirect to HTTPS
+          # Extensionless directory URLs must 301 (never 307) to the slashed canonical
+          code=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$APEX/animated-check-mark")
+          echo "extensionless -> $code"
+          echo "$code" | grep -q '^301 '
+          echo "$code" | grep -q 'https://checksvganimation.com/animated-check-mark/'
+
+          # Explicit .html URLs must 301 to their clean paths
+          code=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$APEX/index.html")
+          echo "/index.html -> $code"
+          echo "$code" | grep -q '^301 '
+          echo "$code" | grep -q 'https://checksvganimation.com/'
+
+          # www is edge-redirected to the apex before the worker runs: first hop
+          # must be a 301 onto the apex, and the full chain must land on the slashed
+          # canonical URL with a final 200 (no 307 anywhere in the chain).
+          first=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 30 "$WWW/animated-check-mark")
+          echo "www extensionless first hop -> $first"
+          echo "$first" | grep -q '^301 '
+          echo "$first" | grep -q '^301 https://checksvganimation.com/animated-check-mark'
+          final=$(curl -sS -L -o /dev/null -w '%{http_code} %{url_effective}' --max-time 30 "$WWW/animated-check-mark")
+          echo "www extensionless full chain -> $final"
+          echo "$final" | grep -q '^200 https://checksvganimation.com/animated-check-mark/'
+
+          # Same full-chain check for the http+www combination (edge http->https hop first)
+          final2=$(curl -sS -L -o /dev/null -w '%{http_code} %{url_effective}' --max-time 30 "http://www.checksvganimation.com/animated-check-mark")
+          echo "http www full chain -> $final2"
+          echo "$final2" | grep -q '^200 https://checksvganimation.com/animated-check-mark/'
+
+          # Plain HTTP must redirect to HTTPS with a permanent 301
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "http://checksvganimation.com/")
           echo "http apex / -> $code"
-          test "$code" = "301" -o "$code" = "308"
+          test "$code" = "301"
 
           # workers.dev fallback still serves the site
           code=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 30 "$FALLBACK/")

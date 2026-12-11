@@ -12,6 +12,14 @@ a{color:var(--brand);text-decoration:none}
 a:hover{text-decoration:underline}
 code{font-family:var(--mono);font-size:.88em;background:#f0f2f8;border-radius:5px;padding:1px 5px;color:#3b4257}
 img{max-width:100%}
+pre{background:#0e1118;color:#e6e9f2;border-radius:12px;padding:16px 18px;overflow-x:auto;margin:12px 0 18px;font-family:var(--mono);font-size:13px;line-height:1.7}
+pre code{background:none;padding:0;color:inherit;font-size:inherit;border-radius:0}
+details{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 15px;margin-bottom:9px;max-width:880px}
+details summary{font-size:13.5px;font-weight:650;cursor:pointer;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details summary::before{content:"+";color:var(--brand);font-weight:700;margin-right:8px}
+details[open] summary::before{content:"–"}
+details .a{font-size:13px;color:#3c4557;padding-top:9px;line-height:1.65}
 
 .nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.88);backdrop-filter:saturate(180%) blur(12px);border-bottom:1px solid var(--line)}
 .nav-inner{max-width:1180px;margin:0 auto;padding:0 20px;height:58px;display:flex;align-items:center;gap:22px}
