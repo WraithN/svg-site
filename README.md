@@ -51,10 +51,16 @@ npx wrangler deploy
 ```
 
 The site is served at <https://checksvganimation.com/> via two Workers custom
-domains (apex + www). `worker.js` only handles the www-to-apex 301; every
-other request falls through to the static assets binding. Any static host
+domains (apex + www). `worker.js` handles all canonical-URL normalization with
+permanent 301s — http-to-https, www-to-apex, trailing-slash and `.html`
+stripping, collapsed into a single hop; every other request falls through to
+the static assets binding. Any static host
 (GitHub Pages, Netlify, Vercel, S3) works the same way — publish the
 repository root as the output directory and remove the Worker entry point.
 
 `.github/workflows/uptime.yml` runs a daily external HTTP probe and can be
 triggered manually via `workflow_dispatch`.
+
+## License
+
+[MIT](LICENSE) — free for personal and commercial use.
